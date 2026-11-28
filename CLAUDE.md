@@ -15,3 +15,9 @@ PROGRESS.md is the handoff between sessions; DECISIONS.md records choices.
 - One branch per issue: `feature/N-short-slug` from an up-to-date `origin/main`, PR into `main` with
   `Closes #N` (the issue closes on merge). CI runs on every PR and on pushes to `main`.
 - Never force-push `main`; never delete a branch with an open PR.
+
+## Code graph (Graphify)
+- For code structure (definitions, callers, change impact, tests, "where is X handled") use the Graphify MCP
+  tools first, with `repository_id` `alexis-massa/territoride`; read only the files they point to.
+- The graph is built from the commit in `commitSha`: read the current files for anything changed since
+  then, or when a result is empty or partial. Use text search for literals, config values and docs.

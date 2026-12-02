@@ -43,6 +43,7 @@ pub struct AppState {
     sessions: Sessions,
     services: Services,
     web: Arc<WebConfig>,
+    forward: Option<Arc<strava::Forward>>,
 }
 
 /// The pool lives in `services` only; handlers that just need it extract `State<PgPool>`.
@@ -103,6 +104,11 @@ pub async fn build_with(
             strava,
         },
         sessions,
+        forward: strava::Forward::new(
+            &settings.strava_forward_url,
+            &settings.strava_forward_secret,
+        )
+        .map(Arc::new),
         web: Arc::new(WebConfig {
             origin: format!("{scheme}://{}", ctx.config.app_domain),
             cookie_secure: ctx.config.cookie_secure,

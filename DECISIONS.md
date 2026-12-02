@@ -4,6 +4,7 @@ Choices this app made where pi-kit or the brief left a detail open. Newest first
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-02 | territoride forwards Strava events to fittracker (one subscription per Strava app) | Strava allows one webhook subscription per API app and fittracker shares ours; the forward is best-effort in the background, fittracker's daily sync covers a lost event |
 | 2026-11-15 | The app's database login is `territoride`, an ordinary role; the Postgres superuser (renamed from `territoride` to `pi_admin`) is only used by pi-infra's scripts | Same as the other apps; a bug in the app can no longer touch other databases or the server |
 | 2026-11-15 | Migration 3 drops the tiger geocoder, topology and fuzzystrmatch extensions (`IF EXISTS`) | Unused; they caused two restore bugs and 50 empty tables in every dump. Migration 1 stays as it was (its checksum is recorded) |
 | 2026-11-15 | Version 0.8.0 for the rewrite | Same game and data, so not a 1.0 break; the Python version is `python-final` (v0.7.0) |

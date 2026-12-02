@@ -2,6 +2,13 @@
 
 Handoff between work sessions: read it first, update it last.
 
+## State (2026-12-02)
+- **v0.9.0 deployed** 2026-12-02 09:30 UTC (healthy in 14 s, backup `territoride-20261202-093015.dump`): every Strava
+  webhook event is also forwarded to fittracker (#57). `~/territoride/.env` has `STRAVA_FORWARD_URL`
+  (`http://fittracker-app-1:8080/api/strava/event`) and `STRAVA_FORWARD_SECRET` (same value as fittracker's). The
+  subscription (id 371732, `/accounts/strava/webhook/`) is unchanged. Building the image needs git to use SSH for the
+  private pi-kit (`url.git@github.com:.insteadOf https://github.com/`); deploys work over Tailscale.
+
 ## State (2026-11-15)
 **Rewrite on the Rust + Svelte stack (pi-infra phase 4): live since 2026-11-15 (v0.8.0; v0.8.1 for the role change).** 25 Rust tests (grid/capture
 against 91 Python-computed tracks, a 12-step scripted game compared with Django's results, HTTP API against a

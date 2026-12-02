@@ -495,3 +495,101 @@ async fn rules_changelog_and_logout() {
     assert_eq!(ann.post("/api/logout").await.status, 204);
     assert_eq!(ann.get("/api/me").await.json()["user"], Value::Null);
 }
+
+/// A stand-in for fittracker: records `(X-Forward-Secret, body)` of every request and answers `status`.
+async fn receiver(
+    status: u16,
+) -> (
+    String,
+    std::sync::Arc<std::sync::Mutex<Vec<(String, String)>>>,
+) {
+    use axum::http::{HeaderMap, StatusCode};
+    let got = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let sink = got.clone();
+    let app = axum::Router::new().route(
+        "/api/strava/event",
+        axum::routing::post(move |headers: HeaderMap, body: String| async move {
+            let secret = headers["x-forward-secret"].to_str().unwrap().to_owned();
+            sink.lock().unwrap().push((secret, body));
+            StatusCode::from_u16(status).unwrap()
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/api/strava/event", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    (url, got)
+}
+
+const HOOK: &str = "/accounts/strava/webhook/";
+
+async fn wait_for(got: &std::sync::Mutex<Vec<(String, String)>>, n: usize) {
+    for _ in 0..40 {
+        if got.lock().unwrap().len() >= n {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}
+
+#[tokio::test]
+async fn webhook_events_are_forwarded_as_received() {
+    let (url, got) = receiver(200).await;
+    let env = Env::with_forward((&url, "s3cret")).await;
+    let mut client = env.client();
+    let event =
+        json!({"object_type": "activity", "object_id": 5, "aspect_type": "create", "owner_id": 1});
+    assert_eq!(client.post_json(HOOK, event.clone()).await.status, 200);
+    // Not understood by territoride, still forwarded.
+    let odd = json!({"surprise": true});
+    assert_eq!(client.post_json(HOOK, odd.clone()).await.status, 200);
+    wait_for(&got, 2).await;
+    let mut seen: Vec<_> = got
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|(s, b)| (s.clone(), serde_json::from_str::<Value>(b).unwrap()))
+        .collect();
+    seen.sort_by_key(|(_, b)| b.to_string());
+    let mut want = vec![("s3cret".to_owned(), event), ("s3cret".to_owned(), odd)];
+    want.sort_by_key(|(_, b)| b.to_string());
+    assert_eq!(seen, want);
+}
+
+#[tokio::test]
+async fn nothing_is_forwarded_when_it_is_off() {
+    let (url, got) = receiver(200).await;
+    for forward in [("", "s3cret"), (url.as_str(), "")] {
+        let env = Env::with_forward(forward).await;
+        let event = json!({"object_type": "activity", "object_id": 5, "aspect_type": "create", "owner_id": 1});
+        assert_eq!(env.client().post_json(HOOK, event).await.status, 200);
+    }
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert!(got.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn a_failing_forward_changes_nothing_for_territoride() {
+    let (refusing, got) = receiver(500).await;
+    // A port nobody listens on.
+    let down = {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        format!("http://{}/api/strava/event", l.local_addr().unwrap())
+    };
+    for url in [refusing, down] {
+        let env = Env::with_forward((&url, "s3cret")).await;
+        sqlx::query("INSERT INTO accounts_user (password, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, strava_access_token_encrypted, strava_refresh_token_encrypted, athlete_id) VALUES ('', false, 'u', '', '', '', false, true, now(), 'x', 'y', 777)")
+            .execute(&env.pool)
+            .await
+            .unwrap();
+        let revoked = json!({"object_type": "athlete", "object_id": 777, "aspect_type": "update", "owner_id": 777, "updates": {"authorized": "false"}});
+        assert_eq!(env.client().post_json(HOOK, revoked).await.status, 200);
+        eventually(
+            &env.pool,
+            "SELECT count(*) FROM accounts_user WHERE strava_access_token_encrypted = ''",
+            1,
+        )
+        .await;
+    }
+    wait_for(&got, 1).await;
+    assert_eq!(got.lock().unwrap().len(), 1);
+}

@@ -10,6 +10,10 @@ pub struct Settings {
     pub strava_client_id: String,
     pub strava_client_secret: String,
     pub webhook_verify_token: String,
+    /// Where to forward every Strava webhook event (another app on the Pi), and the secret sent with it; empty
+    /// (either one) turns forwarding off.
+    pub strava_forward_url: String,
+    pub strava_forward_secret: String,
     pub cipher: TokenCipher,
     /// Hour (UTC) of the daily release of expired ownership; `None` (set `-1`) turns the in-process task off.
     pub decay_hour_utc: Option<u32>,
@@ -22,6 +26,8 @@ impl Settings {
             strava_client_id: env_or("STRAVA_CLIENT_ID", String::new())?,
             strava_client_secret: env_or("STRAVA_CLIENT_SECRET", String::new())?,
             webhook_verify_token: env_or("STRAVA_WEBHOOK_VERIFY_TOKEN", String::new())?,
+            strava_forward_url: env_or("STRAVA_FORWARD_URL", String::new())?,
+            strava_forward_secret: env_or("STRAVA_FORWARD_SECRET", String::new())?,
             cipher: TokenCipher::new(&env_required("TOKEN_ENCRYPTION_KEY")?).map_err(|reason| {
                 ConfigError::Invalid {
                     name: "TOKEN_ENCRYPTION_KEY",

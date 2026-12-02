@@ -269,6 +269,11 @@ pub struct Env {
 
 impl Env {
     pub async fn new() -> Self {
+        Self::with_forward(("", "")).await
+    }
+
+    /// With Strava events forwarded to `(url, secret)`.
+    pub async fn with_forward(forward: (&str, &str)) -> Self {
         let db = fresh_db().await;
         let pool = db.pool.clone();
         let strava = MockStrava::start().await;
@@ -284,6 +289,8 @@ impl Env {
             strava_client_secret: "secret".into(),
             webhook_verify_token: VERIFY_TOKEN.into(),
             cipher: TokenCipher::new(FERNET_KEY).unwrap(),
+            strava_forward_url: forward.0.into(),
+            strava_forward_secret: forward.1.into(),
             decay_hour_utc: None,
         };
         let client = Strava::with_base("42", "secret", &strava.url);

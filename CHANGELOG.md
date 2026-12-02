@@ -5,6 +5,7 @@ follows [Keep a Changelog](https://keepachangelog.com/). Versions are cut
 and tagged on `main` by hand.
 
 ## [Unreleased]
+- feat: every Strava webhook event is also forwarded to fittracker (`STRAVA_FORWARD_URL`, `STRAVA_FORWARD_SECRET`; off when empty), in the background and without retry (#57)
 - chore: `release.yml` publishes a GitHub Release (notes from this file) when a `vX.Y.Z` tag is pushed; CLAUDE.md says to release before deploying (#51)
 
 ## [0.8.2] - 2026-11-24

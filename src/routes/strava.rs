@@ -1,6 +1,7 @@
 //! Strava: the OAuth handshake, the manual sync and the webhook.
 
 use axum::Json;
+use axum::body::Bytes;
 use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Redirect, Response};
@@ -9,7 +10,8 @@ use chrono::Utc;
 use pi_common::ApiResult;
 use pi_common::auth::Session;
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::json;
+use std::time::Duration;
 
 use super::{AppState, Outcome, WebConfig};
 use crate::sync::{SyncError, WebhookEvent};
@@ -148,13 +150,62 @@ pub(super) async fn webhook_challenge(
     Json(json!({ "hub.challenge": q.challenge.unwrap_or_default() })).into_response()
 }
 
-/// An event from Strava: answered at once (Strava wants a reply within two seconds), handled in the background.
-pub(super) async fn webhook_event(
-    State(state): State<AppState>,
-    Json(raw): Json<Value>,
-) -> StatusCode {
+/// Where Strava events are passed on to: Strava allows one subscription per API app, and fittracker shares ours.
+pub(super) struct Forward {
+    http: reqwest::Client,
+    url: String,
+    secret: String,
+}
+
+impl Forward {
+    /// `None` (forwarding off) unless both are set.
+    pub(super) fn new(url: &str, secret: &str) -> Option<Self> {
+        if url.is_empty() || secret.is_empty() {
+            return None;
+        }
+        let http = reqwest::Client::builder()
+            .timeout(Duration::from_secs(5))
+            .build()
+            .ok()?;
+        Some(Self {
+            http,
+            url: url.to_owned(),
+            secret: secret.to_owned(),
+        })
+    }
+
+    /// One POST of the raw body, no retry (fittracker's daily catch-up covers a lost event); never logs the secret.
+    async fn send(&self, body: Bytes) {
+        let sent = self
+            .http
+            .post(&self.url)
+            .header("Content-Type", "application/json")
+            .header("X-Forward-Secret", &self.secret)
+            .body(body)
+            .send()
+            .await;
+        match sent {
+            Ok(r) if r.status().is_success() => {}
+            Ok(r) => {
+                tracing::warn!(url = %self.url, status = %r.status(), "Strava event forward refused")
+            }
+            // `without_url`: the error text would repeat the URL, which is already logged.
+            Err(e) => {
+                tracing::warn!(url = %self.url, error = %e.without_url(), "Strava event forward failed")
+            }
+        }
+    }
+}
+
+/// An event from Strava: answered at once (Strava wants a reply within two seconds), forwarded and handled in
+/// the background, independently.
+pub(super) async fn webhook_event(State(state): State<AppState>, body: Bytes) -> StatusCode {
+    if let Some(forward) = state.forward.clone() {
+        let body = body.clone();
+        tokio::spawn(async move { forward.send(body).await });
+    }
     // Always 200: Strava retries on errors and finally drops the subscription.
-    let event: WebhookEvent = match serde_json::from_value(raw) {
+    let event: WebhookEvent = match serde_json::from_slice(&body) {
         Ok(e) => e,
         Err(e) => {
             tracing::warn!(error = %e, "Strava event not understood");

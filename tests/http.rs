@@ -462,6 +462,7 @@ async fn rules_changelog_and_logout() {
     let rules = anon.get("/api/rules").await.json();
     assert_eq!(rules["decay_days"], 30);
     assert_eq!(rules["poi_radius_m"], 100.0);
+    assert_eq!(rules["climb_points_per_effort"], 3.5);
     assert_eq!(
         rules["sport_multipliers"],
         json!([

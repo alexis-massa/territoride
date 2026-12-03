@@ -69,6 +69,8 @@ pub async fn store(
             strava_activity_id: None,
             sport_type: "",
             distance_m: None,
+            moving_time_s: None,
+            suffer_score: None,
         },
     )
     .await?;

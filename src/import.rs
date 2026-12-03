@@ -10,7 +10,7 @@ use sqlx::PgPool;
 use crate::capture::{self, ActivityRef, NewActivity};
 use crate::grid::LatLon;
 use crate::polyline;
-use crate::scoring::SWIM_SPORT_TYPES;
+use crate::scoring::SESSION_SPORT_TYPES;
 
 /// The fields of Strava's activity summary the game uses.
 #[derive(Debug, Clone, Deserialize)]
@@ -22,6 +22,9 @@ pub struct StravaActivity {
     pub sport_type: String,
     pub start_date: String,
     pub distance: Option<f64>,
+    pub moving_time: Option<i32>,
+    /// Relative Effort; undocumented by Strava and absent without heart rate (or, maybe, a subscription).
+    pub suffer_score: Option<f64>,
     pub map: Option<StravaMap>,
     pub start_latlng: Option<Vec<f64>>,
 }
@@ -48,8 +51,8 @@ impl std::ops::AddAssign for ImportCounts {
     }
 }
 
-/// The track an activity gives. `None` outside the swims means the activity is skipped; a swim without any
-/// location is still kept (scored by distance) but holds no tile.
+/// The track an activity gives. Swims and climbs without any location are still kept (scored per session) but
+/// hold no tile; anything else without one is skipped.
 enum Track {
     Skip,
     NoLocation,
@@ -75,7 +78,7 @@ fn track_of(a: &StravaActivity) -> Track {
     if let Some([lat, lng]) = a.start_latlng.as_deref() {
         return Track::Points(vec![(*lat, *lng); 2]);
     }
-    if SWIM_SPORT_TYPES.contains(&a.sport_type.as_str()) {
+    if SESSION_SPORT_TYPES.contains(&a.sport_type.as_str()) {
         Track::NoLocation
     } else {
         Track::Skip
@@ -83,7 +86,7 @@ fn track_of(a: &StravaActivity) -> Track {
 }
 
 /// Store the activities Strava reports that are not stored yet and capture what their tracks hold.
-/// Activities with no location (other than swims) are skipped. Everything is stored or nothing is.
+/// Activities with no location (other than swims and climbs) are skipped. Everything is stored or nothing is.
 pub async fn import_activities(
     pool: &PgPool,
     user_id: i64,
@@ -124,6 +127,8 @@ pub async fn import_activities(
                 strava_activity_id: Some(a.id),
                 sport_type: &a.sport_type,
                 distance_m: a.distance.map(|d| d.round_ties_even() as i32),
+                moving_time_s: a.moving_time,
+                suffer_score: a.suffer_score.map(|s| s.round_ties_even() as i32),
             },
         )
         .await?;

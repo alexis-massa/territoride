@@ -66,6 +66,13 @@
           <code>distance_km × {r.cell_value} × 8</code> total, split evenly if a swim ever spans more than one tile.
         </li>
         <li>
+          Climbing covers no distance, so a climbing session scores by effort instead:
+          <code>Relative Effort × {r.climb_points_per_effort}</code>, Strava's heart-rate score, which already
+          weighs how long and how hard you went - a moderate hour lands where a moderate hour of the other
+          sports does. Without Relative Effort (no heart-rate data) a session counts as the easiest pace:
+          <code>moving minutes × {r.climb_points_per_minute}</code>, which is also the minimum with it.
+        </li>
+        <li>
           From there, value decays linearly: <code>value × (1 − days_held / {r.decay_days})</code> - so a tile
           captured 15 days ago is worth half what it was on day one, and 0 by day {r.decay_days}.
         </li>

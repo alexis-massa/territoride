@@ -50,6 +50,8 @@ pub(super) async fn rules() -> Json<Value> {
         "cell_value": scoring::TERRITORY_CELL_VALUE,
         "default_multiplier": scoring::DEFAULT_SPORT_MULTIPLIER,
         "sport_multipliers": multipliers,
+        "climb_points_per_effort": scoring::CLIMB_POINTS_PER_EFFORT,
+        "climb_points_per_minute": scoring::CLIMB_POINTS_PER_MINUTE,
     }))
 }
 

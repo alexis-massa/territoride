@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, name, sport_type, distance_m, recorded_at FROM game_activity\n         WHERE user_id = $1 AND sport_type = ANY($2) ORDER BY id",
+  "query": "SELECT id, name, sport_type, distance_m, moving_time_s, suffer_score, recorded_at FROM game_activity\n         WHERE user_id = $1 AND sport_type = ANY($2) ORDER BY id",
   "describe": {
     "columns": [
       {
@@ -49,6 +49,28 @@
       },
       {
         "ordinal": 4,
+        "name": "moving_time_s",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_activity",
+            "name": "moving_time_s"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "suffer_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_activity",
+            "name": "suffer_score"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
         "name": "recorded_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -70,8 +92,10 @@
       false,
       false,
       true,
+      true,
+      true,
       false
     ]
   },
-  "hash": "ae0d47cfaa8b3060d73173e4075c898fea4abafe94ca1bddfee4ee0517f1be0e"
+  "hash": "d5b9abec1a75a56e78372e97f0a940fcc0c25ce59eca27b9e8186a6f3dbbb2b4"
 }

@@ -31,9 +31,12 @@ describe('pages', () => {
         ['Cycling', 1],
         ['Hike', 5],
       ],
+      climb_points_per_effort: 3.5,
+      climb_points_per_minute: 2,
     };
     render(Rules);
     expect(screen.getByText(/within 500m of each other/)).toBeTruthy();
     expect(screen.getByText(/Cycling 1×, Hike 5×/)).toBeTruthy();
+    expect(screen.getByText(/Relative Effort × 3.5/)).toBeTruthy();
   });
 });

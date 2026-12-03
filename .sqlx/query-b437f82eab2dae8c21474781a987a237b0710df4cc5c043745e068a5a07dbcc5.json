@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT u.id, u.username,\n                  (SELECT count(*) FROM game_territorycell WHERE owner_id = u.id) AS \"cells!\",\n                  (SELECT count(*) FROM game_poi WHERE owner_id = u.id) AS \"pois!\",\n                  EXISTS (SELECT 1 FROM game_activity WHERE user_id = u.id AND sport_type = ANY($1)) AS \"swims!\"\n           FROM accounts_user u ORDER BY u.id",
+  "query": "SELECT u.id, u.username,\n                  (SELECT count(*) FROM game_territorycell WHERE owner_id = u.id) AS \"cells!\",\n                  (SELECT count(*) FROM game_poi WHERE owner_id = u.id) AS \"pois!\",\n                  EXISTS (SELECT 1 FROM game_activity WHERE user_id = u.id AND sport_type = ANY($1)) AS \"sessions!\"\n           FROM accounts_user u ORDER BY u.id",
   "describe": {
     "columns": [
       {
@@ -39,7 +39,7 @@
       },
       {
         "ordinal": 4,
-        "name": "swims!",
+        "name": "sessions!",
         "type_info": "Bool",
         "origin": "Expression"
       }
@@ -57,5 +57,5 @@
       null
     ]
   },
-  "hash": "5bd3e94f2ffb7e50ecf3d0ec509865a649542a8a1db1f7bccbff53f76191a9d3"
+  "hash": "b437f82eab2dae8c21474781a987a237b0710df4cc5c043745e068a5a07dbcc5"
 }

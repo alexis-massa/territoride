@@ -5,6 +5,7 @@ follows [Keep a Changelog](https://keepachangelog.com/). Versions are cut
 and tagged on `main` by hand.
 
 ## [Unreleased]
+- feat: climbing sessions score by effort: Strava's Relative Effort × 3.5, never below moving minutes × 2 (the only rule without Relative Effort); kept without GPS like swims (#61)
 
 ## [0.9.0] - 2026-12-02
 - feat: every Strava webhook event is also forwarded to fittracker (`STRAVA_FORWARD_URL`, `STRAVA_FORWARD_SECRET`; off when empty), in the background and without retry (#57)

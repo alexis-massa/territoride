@@ -46,6 +46,8 @@ pub struct NewActivity<'a> {
     pub strava_activity_id: Option<i64>,
     pub sport_type: &'a str,
     pub distance_m: Option<i32>,
+    pub moving_time_s: Option<i32>,
+    pub suffer_score: Option<i32>,
 }
 
 /// `LINESTRING(lng lat, …)` of a track; `f64` is written with its shortest exact representation.
@@ -61,15 +63,18 @@ fn wkt(points: &[LatLon]) -> String {
 pub async fn create_activity(conn: &mut PgConnection, a: &NewActivity<'_>) -> ApiResult<i64> {
     let track = a.track.map(wkt);
     Ok(sqlx::query_scalar!(
-        "INSERT INTO game_activity (user_id, name, track, recorded_at, strava_activity_id, sport_type, distance_m)
-         VALUES ($1, $2, ST_SetSRID(ST_GeomFromText($3), 4326), $4, $5, $6, $7) RETURNING id",
+        "INSERT INTO game_activity (user_id, name, track, recorded_at, strava_activity_id, sport_type, distance_m,
+                                    moving_time_s, suffer_score)
+         VALUES ($1, $2, ST_SetSRID(ST_GeomFromText($3), 4326), $4, $5, $6, $7, $8, $9) RETURNING id",
         a.user_id,
         a.name,
         track,
         a.recorded_at,
         a.strava_activity_id,
         a.sport_type,
-        a.distance_m
+        a.distance_m,
+        a.moving_time_s,
+        a.suffer_score
     )
     .fetch_one(conn)
     .await?)

@@ -25,6 +25,14 @@ pub const SPORT_MULTIPLIERS: [(&str, f64); 6] = [
     ("OpenWaterSwim", 8.0),
 ];
 pub const SWIM_SPORT_TYPES: [&str; 2] = ["Swim", "OpenWaterSwim"];
+pub const CLIMB_SPORT_TYPES: [&str; 1] = ["RockClimbing"];
+/// Sports scored per session (swims by distance, climbs by effort) rather than by the tiles they hold.
+pub const SESSION_SPORT_TYPES: [&str; 3] = ["Swim", "OpenWaterSwim", "RockClimbing"];
+/// Climb points per point of Strava's Relative Effort. An hour of moderate effort (about 65) then scores about
+/// 230, as a moderate hour of riding, running, hiking or swimming does (DECISIONS.md, 2026-12-03).
+pub const CLIMB_POINTS_PER_EFFORT: f64 = 3.5;
+/// Climb points per moving minute when Strava sends no Relative Effort: the easiest pace of the other sports.
+pub const CLIMB_POINTS_PER_MINUTE: f64 = 2.0;
 
 pub fn sport_multiplier(sport_type: &str) -> f64 {
     SPORT_MULTIPLIERS
@@ -42,6 +50,23 @@ fn group_value(sport_type: &str, distance_m: Option<i32>, cell_count: i64) -> f6
             * sport_multiplier("Swim");
     }
     TERRITORY_CELL_VALUE * sport_multiplier(sport_type) * cell_count as f64
+}
+
+/// Base value of a climb: by Relative Effort, but never below the time-only value, so missing heart-rate data
+/// can only score less, never more.
+fn climb_value(moving_time_s: Option<i32>, suffer_score: Option<i32>) -> f64 {
+    let by_time = f64::from(moving_time_s.unwrap_or(0)) / 60.0 * CLIMB_POINTS_PER_MINUTE;
+    let by_effort = f64::from(suffer_score.unwrap_or(0)) * CLIMB_POINTS_PER_EFFORT;
+    by_time.max(by_effort)
+}
+
+/// Base value (before decay) of a session-scored activity.
+fn session_value(s: &Session) -> f64 {
+    if CLIMB_SPORT_TYPES.contains(&s.sport_type.as_str()) {
+        climb_value(s.moving_time_s, s.suffer_score)
+    } else {
+        group_value(&s.sport_type, s.distance_m, 0)
+    }
 }
 
 /// Display colour of every player: by order of account creation, repeating after six players.
@@ -85,8 +110,8 @@ pub fn score_split_pct(score: &Score) -> (i64, i64) {
     (territory, 100 - territory)
 }
 
-/// A player's current points by source, decay applied. Swim points come from the player's swim activities, not
-/// from the tiles they hold: a swim scores by distance whether or not it still holds its tile.
+/// A player's current points by source, decay applied. Swim and climb points come from the player's sessions,
+/// not from the tiles they hold: a session scores whether or not it still holds its tile.
 pub async fn player_score(pool: &PgPool, user_id: i64, now: DateTime<Utc>) -> ApiResult<Score> {
     let groups = sqlx::query!(
         r#"SELECT COALESCE(a.sport_type, '') AS "sport_type!", a.distance_m, c.captured_at, count(*) AS "n!"
@@ -94,7 +119,7 @@ pub async fn player_score(pool: &PgPool, user_id: i64, now: DateTime<Utc>) -> Ap
            WHERE c.owner_id = $1 AND COALESCE(a.sport_type, '') <> ALL($2)
            GROUP BY a.sport_type, a.distance_m, c.captured_at"#,
         user_id,
-        &SWIM_SPORT_TYPES.map(String::from)
+        &SESSION_SPORT_TYPES.map(String::from)
     )
     .fetch_all(pool)
     .await?;
@@ -108,16 +133,10 @@ pub async fn player_score(pool: &PgPool, user_id: i64, now: DateTime<Utc>) -> Ap
             )
         })
         .sum();
-    territory += swims(pool, user_id)
+    territory += sessions(pool, user_id)
         .await?
         .iter()
-        .map(|s| {
-            current_value(
-                group_value(&s.sport_type, s.distance_m, 0),
-                Some(s.recorded_at),
-                now,
-            )
-        })
+        .map(|s| current_value(session_value(s), Some(s.recorded_at), now))
         .sum::<f64>();
     let pois = sqlx::query!(
         "SELECT altitude_m, claimed_at FROM game_poi WHERE owner_id = $1",
@@ -136,21 +155,23 @@ pub async fn player_score(pool: &PgPool, user_id: i64, now: DateTime<Utc>) -> Ap
     })
 }
 
-struct Swim {
+struct Session {
     id: i64,
     name: String,
     sport_type: String,
     distance_m: Option<i32>,
+    moving_time_s: Option<i32>,
+    suffer_score: Option<i32>,
     recorded_at: DateTime<Utc>,
 }
 
-async fn swims(pool: &PgPool, user_id: i64) -> ApiResult<Vec<Swim>> {
+async fn sessions(pool: &PgPool, user_id: i64) -> ApiResult<Vec<Session>> {
     Ok(sqlx::query_as!(
-        Swim,
-        "SELECT id, name, sport_type, distance_m, recorded_at FROM game_activity
+        Session,
+        "SELECT id, name, sport_type, distance_m, moving_time_s, suffer_score, recorded_at FROM game_activity
          WHERE user_id = $1 AND sport_type = ANY($2) ORDER BY id",
         user_id,
-        &SWIM_SPORT_TYPES.map(String::from)
+        &SESSION_SPORT_TYPES.map(String::from)
     )
     .fetch_all(pool)
     .await?)
@@ -202,7 +223,7 @@ pub async fn player_capture_detail(
            WHERE c.owner_id = $1 AND COALESCE(a.sport_type, '') <> ALL($2)
            GROUP BY a.name, a.sport_type, a.distance_m, c.captured_at"#,
         user_id,
-        &SWIM_SPORT_TYPES.map(String::from)
+        &SESSION_SPORT_TYPES.map(String::from)
     )
     .fetch_all(pool)
     .await?;
@@ -225,7 +246,7 @@ pub async fn player_capture_detail(
             cell_count: g.n,
         })
         .collect();
-    for s in swims(pool, user_id).await? {
+    for s in sessions(pool, user_id).await? {
         let held = sqlx::query_scalar!(
             r#"SELECT count(*) AS "n!" FROM game_territorycell WHERE captured_by_id = $1 AND owner_id = $2"#,
             s.id,
@@ -241,11 +262,7 @@ pub async fn player_capture_detail(
             },
             multiplier: sport_multiplier(&s.sport_type),
             age_days: elapsed_days(s.recorded_at, now),
-            points: round(current_value(
-                group_value(&s.sport_type, s.distance_m, 0),
-                Some(s.recorded_at),
-                now,
-            )),
+            points: round(current_value(session_value(&s), Some(s.recorded_at), now)),
             sport_type: s.sport_type.clone(),
             captured_at: s.recorded_at,
             cell_count: held,
@@ -299,15 +316,15 @@ pub async fn leaderboard(
         r#"SELECT u.id, u.username,
                   (SELECT count(*) FROM game_territorycell WHERE owner_id = u.id) AS "cells!",
                   (SELECT count(*) FROM game_poi WHERE owner_id = u.id) AS "pois!",
-                  EXISTS (SELECT 1 FROM game_activity WHERE user_id = u.id AND sport_type = ANY($1)) AS "swims!"
+                  EXISTS (SELECT 1 FROM game_activity WHERE user_id = u.id AND sport_type = ANY($1)) AS "sessions!"
            FROM accounts_user u ORDER BY u.id"#,
-        &SWIM_SPORT_TYPES.map(String::from)
+        &SESSION_SPORT_TYPES.map(String::from)
     )
     .fetch_all(pool)
     .await?;
     let mut rows = Vec::new();
     for u in users {
-        if u.cells == 0 && u.pois == 0 && !u.swims {
+        if u.cells == 0 && u.pois == 0 && !u.sessions {
             continue;
         }
         let score = player_score(pool, u.id, now).await?;
@@ -346,6 +363,19 @@ mod tests {
             "swims count distance, not cells"
         );
         assert_eq!(group_value("OpenWaterSwim", None, 1), 0.0);
+    }
+
+    #[test]
+    fn climbs_score_by_effort_with_time_as_the_floor() {
+        // The owner's 2026-12-02 session: 2:29:14 moving, Relative Effort 161.
+        assert_eq!(climb_value(Some(8954), Some(161)), 563.5);
+        assert!((climb_value(Some(8954), None) - 298.47).abs() < 0.01);
+        assert_eq!(
+            climb_value(Some(3600), Some(10)),
+            120.0,
+            "a very low effort never scores below time"
+        );
+        assert_eq!(climb_value(None, None), 0.0);
     }
 
     #[test]

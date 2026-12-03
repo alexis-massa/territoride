@@ -76,6 +76,8 @@ export interface Rules {
   cell_value: number;
   default_multiplier: number;
   sport_multipliers: [label: string, multiplier: number][];
+  climb_points_per_effort: number;
+  climb_points_per_minute: number;
 }
 
 /** What a sync or an upload tells the player. */

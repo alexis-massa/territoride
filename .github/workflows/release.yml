@@ -1,4 +1,4 @@
-# pi-kit v0.4.4
+# pi-kit v0.5.0
 # Publish a GitHub Release when a vX.Y.Z tag is pushed. The notes are that version's section of
 # CHANGELOG.md (GitHub's generated notes when there is none). Nothing is built or uploaded: the image is
 # still built on the laptop by `just deploy`. To give an existing tag its Release (notes from main's

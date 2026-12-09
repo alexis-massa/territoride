@@ -1,4 +1,4 @@
-# pi-kit v0.4.4
+# pi-kit v0.5.0
 # The same recipes in every app (update them by following pi-kit's UPGRADING.md). App-specific recipes go
 # at the end, below the marker. `just` alone lists them.
 
@@ -110,6 +110,29 @@ logs:
 # Show what runs on the Pi
 status:
     ssh {{ pi }} "cd ~/{{ instance }} && cat .deployed && {{ compose }} ps"
+
+# Start a release (LEVEL: patch, minor, major or X.Y.Z): a branch release/vX.Y.Z from origin/main with
+# Cargo.toml, Cargo.lock and the CHANGELOG heading bumped (release.toml); then push it and open its PR
+release level:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ -z "$(git status --porcelain)" ] || { echo "error: the working tree is not clean" >&2; exit 1; }
+    git fetch -q origin main
+    git switch -q --no-track -C release/next origin/main
+    cargo release {{ level }} --execute --no-confirm
+    v=v$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n1)
+    git branch -m "release/$v"
+    echo "on release/$v: git push -u origin release/$v, then open the PR \"Release $v\""
+
+# After the release PR is merged: tag the commit that set origin/main's version, push the tag
+tag:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q origin main
+    v=v$(git show origin/main:Cargo.toml | sed -n 's/^version = "\(.*\)"$/\1/p' | head -n1)
+    commit=$(git log -1 --format=%H -G '^version = ' origin/main -- Cargo.toml)
+    git tag -a "$v" -m "$v" "$commit"
+    git push origin "$v"
 
 # ---- app-specific recipes below ----
 

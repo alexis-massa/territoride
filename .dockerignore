@@ -1,4 +1,4 @@
-# pi-kit v0.4.4
+# pi-kit v0.5.0
 # The image needs only the binary staged by `just build`.
 *
 !dist/app

@@ -1,16 +1,20 @@
-# pi-kit v0.4.4
-# Lint, test and build every push to main and every pull request with the same recipes as on the laptop:
-# `just lint`, `just test` (PostGIS in Docker), the web build and a release build. Nothing is published:
-# the arm64 image is still built on the laptop by `just deploy`.
+# pi-kit v0.5.0
+# Lint, test and build every pull request with the same recipes as on the laptop: `just lint`, `just test`
+# (PostGIS in Docker), the web build and a release build. Nothing is published: the arm64 image is still
+# built on the laptop by `just deploy`. To save Actions minutes, a pull request that only changes docs or
+# content does not run, and main runs only when a lockfile or the toolchain changes: that refreshes the
+# caches every pull request restores (a pull request's own caches are not shared with other ones).
 # pi-common and pi-ui come from the private pi-kit repository: the repository secret PI_KIT_DEPLOY_KEY (an
 # Actions secret, and the same as a Dependabot secret) is the private half of a read-only deploy key of
 # pi-kit (pi-kit README, "CI in an app").
 name: ci
 
 on:
+  pull_request:
+    paths-ignore: ['**.md', 'content/**']
   push:
     branches: [main]
-  pull_request:
+    paths: [Cargo.lock, rust-toolchain.toml, mise.toml, web/pnpm-lock.yaml, .github/workflows/ci.yml]
 
 permissions:
   contents: read

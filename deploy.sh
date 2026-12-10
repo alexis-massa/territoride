@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pi-kit v0.4.4
+# pi-kit v0.5.0
 # Ship an image to the Pi and switch to it; if the health check fails, switch back. Usually run as
 # `just deploy` / `just rollback`.
 #

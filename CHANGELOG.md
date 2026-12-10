@@ -4,7 +4,8 @@ All notable changes to this project are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/). Versions are cut
 and tagged on `main` by hand.
 
-## [Unreleased]
+## Unreleased
+- chore: pi-kit v0.5.0: releases with cargo-release (`just release LEVEL`, `just tag`); CI runs on pull requests only (not docs- or content-only ones) and on main only when a lockfile, the toolchain or the workflow changes (#63)
 
 ## [0.9.0] - 2026-12-02
 - feat: every Strava webhook event is also forwarded to fittracker (`STRAVA_FORWARD_URL`, `STRAVA_FORWARD_SECRET`; off when empty), in the background and without retry (#57)

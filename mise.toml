@@ -1,4 +1,4 @@
-# pi-kit v0.4.4
+# pi-kit v0.5.0
 # Tool versions for this repo: `mise install` (once), then the tools are on PATH inside the folder.
 [tools]
 node = "24.22.3"
@@ -10,4 +10,5 @@ shfmt = "3.14.1"
 zig = "0.15.2"
 cargo-binstall = "1.27.0"
 "cargo:cargo-zigbuild" = "0.24"
+"cargo:cargo-release" = "1.1"
 "cargo:sqlx-cli" = { version = "0.9", features = "postgres,rustls", default-features = false }

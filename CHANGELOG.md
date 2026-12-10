@@ -5,6 +5,8 @@ follows [Keep a Changelog](https://keepachangelog.com/). Versions are cut
 and tagged on `main` by hand.
 
 ## Unreleased
+
+## v0.9.1 - 2026-12-10
 - chore: pi-kit v0.5.0: releases with cargo-release (`just release LEVEL`, `just tag`); CI runs on pull requests only (not docs- or content-only ones) and on main only when a lockfile, the toolchain or the workflow changes (#63)
 
 ## [0.9.0] - 2026-12-02

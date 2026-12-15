@@ -5,6 +5,8 @@ follows [Keep a Changelog](https://keepachangelog.com/). Versions are cut
 and tagged on `main` by hand.
 
 ## Unreleased
+
+## v0.10.1 - 2026-12-15
 - fix: climbs imported before v0.10.0 get their moving time and Relative Effort on the next sync, so they score too; a Relative Effort Strava adds later is picked up the same way (#68)
 
 ## v0.10.0 - 2026-12-15

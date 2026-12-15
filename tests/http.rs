@@ -372,6 +372,44 @@ async fn map_layers_filter_by_viewport_and_player() {
 }
 
 #[tokio::test]
+async fn a_stored_climb_gets_its_missing_effort_once() {
+    let env = Env::new().await;
+    let (_, user) = env.login("ann").await;
+    let spot = [(45.90, 6.10), (45.90, 6.10)];
+    let import = |moving: Value, effort: Value| {
+        let mut a = strava_activity(7, "Crag", "RockClimbing", 1, &spot);
+        a["moving_time"] = moving;
+        a["suffer_score"] = effort;
+        let a: territoride::import::StravaActivity = serde_json::from_value(a).unwrap();
+        let pool = env.pool.clone();
+        async move {
+            territoride::import::import_activities(&pool, user, &[a])
+                .await
+                .unwrap()
+        }
+    };
+    let stored = || async {
+        sqlx::query_as::<_, (Option<i32>, Option<i32>)>(
+            "SELECT moving_time_s, suffer_score FROM game_activity WHERE strava_activity_id = 7",
+        )
+        .fetch_one(&env.pool)
+        .await
+        .unwrap()
+    };
+
+    assert_eq!(import(Value::Null, Value::Null).await.activities, 1);
+    assert_eq!(stored().await, (None, None));
+    assert_eq!(import(json!(3600), json!(64.6)).await.activities, 0);
+    assert_eq!(stored().await, (Some(3600), Some(65)));
+    import(json!(60), json!(1.0)).await;
+    assert_eq!(
+        stored().await,
+        (Some(3600), Some(65)),
+        "a stored value is kept"
+    );
+}
+
+#[tokio::test]
 async fn a_gpx_file_becomes_an_activity() {
     let env = Env::new().await;
     let (mut ann, _) = env.login("ann").await;

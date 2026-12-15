@@ -5,6 +5,7 @@ follows [Keep a Changelog](https://keepachangelog.com/). Versions are cut
 and tagged on `main` by hand.
 
 ## Unreleased
+- fix: climbs imported before v0.10.0 get their moving time and Relative Effort on the next sync, so they score too; a Relative Effort Strava adds later is picked up the same way (#68)
 
 ## v0.10.0 - 2026-12-15
 - feat: climbing sessions score by effort: Strava's Relative Effort × 3.5, never below moving minutes × 2 (the only rule without Relative Effort); kept without GPS like swims (#61)

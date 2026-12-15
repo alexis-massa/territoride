@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO game_activity (user_id, name, track, recorded_at, strava_activity_id, sport_type, distance_m)\n         VALUES ($1, $2, ST_SetSRID(ST_GeomFromText($3), 4326), $4, $5, $6, $7) RETURNING id",
+  "query": "INSERT INTO game_activity (user_id, name, track, recorded_at, strava_activity_id, sport_type, distance_m,\n                                    moving_time_s, suffer_score)\n         VALUES ($1, $2, ST_SetSRID(ST_GeomFromText($3), 4326), $4, $5, $6, $7, $8, $9) RETURNING id",
   "describe": {
     "columns": [
       {
@@ -23,6 +23,8 @@
         "Timestamptz",
         "Int8",
         "Varchar",
+        "Int4",
+        "Int4",
         "Int4"
       ]
     },
@@ -30,5 +32,5 @@
       false
     ]
   },
-  "hash": "95fed89e0b08350faa2afc8cccc8fd9a928061782cd36ffb0b481d5fec44323d"
+  "hash": "99b8f33075a934b5f4107c1ca7353b054ff24a6b7971ec5fee349244c2201585"
 }

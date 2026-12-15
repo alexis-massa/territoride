@@ -85,7 +85,8 @@ fn track_of(a: &StravaActivity) -> Track {
     }
 }
 
-/// Store the activities Strava reports that are not stored yet and capture what their tracks hold.
+/// Store the activities Strava reports that are not stored yet and capture what their tracks hold; fill in the
+/// moving time and Relative Effort of stored ones that lack them (stored before v0.10.0, or rated by Strava later).
 /// Activities with no location (other than swims and climbs) are skipped. Everything is stored or nothing is.
 pub async fn import_activities(
     pool: &PgPool,
@@ -103,7 +104,19 @@ pub async fn import_activities(
     .collect();
     let mut counts = ImportCounts::default();
     for a in activities {
+        let suffer_score = a.suffer_score.map(|s| s.round_ties_even() as i32);
         if known.contains(&a.id) {
+            sqlx::query!(
+                "UPDATE game_activity
+                 SET moving_time_s = COALESCE(moving_time_s, $3), suffer_score = COALESCE(suffer_score, $4)
+                 WHERE strava_activity_id = $1 AND user_id = $2 AND (moving_time_s IS NULL OR suffer_score IS NULL)",
+                a.id,
+                user_id,
+                a.moving_time,
+                suffer_score
+            )
+            .execute(&mut *tx)
+            .await?;
             continue;
         }
         let track = track_of(a);
@@ -128,7 +141,7 @@ pub async fn import_activities(
                 sport_type: &a.sport_type,
                 distance_m: a.distance.map(|d| d.round_ties_even() as i32),
                 moving_time_s: a.moving_time,
-                suffer_score: a.suffer_score.map(|s| s.round_ties_even() as i32),
+                suffer_score,
             },
         )
         .await?;

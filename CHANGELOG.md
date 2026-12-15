@@ -5,6 +5,8 @@ follows [Keep a Changelog](https://keepachangelog.com/). Versions are cut
 and tagged on `main` by hand.
 
 ## Unreleased
+
+## v0.10.0 - 2026-12-15
 - feat: climbing sessions score by effort: Strava's Relative Effort × 3.5, never below moving minutes × 2 (the only rule without Relative Effort); kept without GPS like swims (#61)
 
 ## v0.9.1 - 2026-12-10

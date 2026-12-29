@@ -4,7 +4,7 @@ Handoff between work sessions: read it first, update it last.
 
 ## State (2026-12-10, v0.9.1: pi-kit v0.5.0)
 - **v0.9.1 deployed** 2026-12-10 (healthy in 16 s, backup `territoride-20261210-174013.dump`): pi-kit v0.5.0 (#63, #64); released with cargo-release for the first time (`just release patch`, PR #65, `just tag`). CI and the release workflow ran (public repo).
-- pi-kit v0.7.0 (#72): stricter lint and the Pi image cleanup, merged but not deployed: it ships with the next release. Watch that deploy: the image cleanup in `deploy.sh` has never run on the real Pi.
+- pi-kit v0.7.1 (#72): stricter lint and the Pi image cleanup, merged but not deployed: it ships with the next release. Watch that deploy: the image cleanup in `deploy.sh` has never run on the real Pi.
 
 ## State (2026-12-02)
 - **v0.9.0 deployed** 2026-12-02 09:30 UTC (healthy in 14 s, backup `territoride-20261202-093015.dump`): every Strava

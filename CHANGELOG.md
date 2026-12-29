@@ -6,7 +6,7 @@ and tagged on `main` by hand.
 
 ## Unreleased
 - fix: Changelog, Leaderboard and Profile show an error when their data fails to load, instead of nothing
-- chore: stricter checks from pi-kit v0.7.0: unhandled promises, unused code and dependencies (Knip, cargo-machete), long functions, a secret scan before each commit; `just lint` prints one line when it passes (#72)
+- chore: stricter checks from pi-kit v0.7.1: unhandled promises, unused code and dependencies (Knip, cargo-machete), long functions, a secret scan before each commit; `just lint` prints one line when it passes (#72)
 - chore: a healthy deploy removes the app's old images from the Pi; only the current and previous versions stay (pi-kit v0.6.1) (#72)
 
 ## v0.10.1 - 2026-12-15

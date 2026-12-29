@@ -1830,8 +1830,8 @@ dependencies = [
 
 [[package]]
 name = "pi-common"
-version = "0.7.0"
-source = "git+ssh://git@github.com/alexis-massa/pi-kit.git?tag=v0.7.0#88ef67b299b79eec66f61d7f4f94f7d87771c7c5"
+version = "0.7.1"
+source = "git+ssh://git@github.com/alexis-massa/pi-kit.git?tag=v0.7.1#688af3954e3a6da48fd8d96834d6c1fd0da6db61"
 dependencies = [
  "argon2",
  "axum",

@@ -28,8 +28,8 @@ importers:
         specifier: ^6.59.0
         version: 6.59.0
       pi-ui:
-        specifier: git+https://github.com/alexis-massa/pi-kit.git#v0.7.0&path:/ui
-        version: git+https://github.com/alexis-massa/pi-kit.git#88ef67b299b79eec66f61d7f4f94f7d87771c7c5&path:/ui(eslint@10.15.0(jiti@2.7.0))(prettier@3.10.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@6.0.3)(vite@8.3.8(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(workbox-build@7.4.1)(workbox-window@7.4.1)
+        specifier: git+https://github.com/alexis-massa/pi-kit.git#v0.7.1&path:/ui
+        version: git+https://github.com/alexis-massa/pi-kit.git#688af3954e3a6da48fd8d96834d6c1fd0da6db61&path:/ui(eslint@10.15.0(jiti@2.7.0))(prettier@3.10.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@6.0.3)(vite@8.3.8(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(workbox-build@7.4.1)(workbox-window@7.4.1)
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
@@ -2410,9 +2410,9 @@ packages:
     resolution: {integrity: sha512-mnvGdvOrIvJOBGUEdGkrVXjN8E/VkIJCkf2eS1DH2yv82ORUlLttmDt0rWY38yYZmVwciZwBUvHM20qxBZf40w==}
     hasBin: true
 
-  pi-ui@git+https://github.com/alexis-massa/pi-kit.git#88ef67b299b79eec66f61d7f4f94f7d87771c7c5&path:/ui:
-    resolution: {commit: 88ef67b299b79eec66f61d7f4f94f7d87771c7c5, path: /ui, repo: https://github.com/alexis-massa/pi-kit.git, type: git}
-    version: 0.7.0
+  pi-ui@git+https://github.com/alexis-massa/pi-kit.git#688af3954e3a6da48fd8d96834d6c1fd0da6db61&path:/ui:
+    resolution: {commit: 688af3954e3a6da48fd8d96834d6c1fd0da6db61, path: /ui, repo: https://github.com/alexis-massa/pi-kit.git, type: git}
+    version: 0.7.1
     peerDependencies:
       eslint: ^10.14.0
       prettier: ^3.10.1
@@ -5534,7 +5534,7 @@ snapshots:
     dependencies:
       resolve-protobuf-schema: 2.1.0
 
-  pi-ui@git+https://github.com/alexis-massa/pi-kit.git#88ef67b299b79eec66f61d7f4f94f7d87771c7c5&path:/ui(eslint@10.15.0(jiti@2.7.0))(prettier@3.10.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@6.0.3)(vite@8.3.8(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(workbox-build@7.4.1)(workbox-window@7.4.1):
+  pi-ui@git+https://github.com/alexis-massa/pi-kit.git#688af3954e3a6da48fd8d96834d6c1fd0da6db61&path:/ui(eslint@10.15.0(jiti@2.7.0))(prettier@3.10.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@6.0.3)(vite@8.3.8(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(workbox-build@7.4.1)(workbox-window@7.4.1):
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.15.0(jiti@2.7.0))
       '@sveltejs/vite-plugin-svelte': 7.3.1(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@8.3.8(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))

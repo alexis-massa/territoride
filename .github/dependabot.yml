@@ -1,4 +1,4 @@
-# pi-kit v0.7.0
+# pi-kit v0.7.1
 # Monthly grouped pull requests that bump the GitHub Actions (pinned by commit). Cargo and npm are not here:
 # Dependabot cannot fetch the private pi-kit, so update them by hand (`cargo update`, `pnpm update`) and
 # pi-kit itself by following its UPGRADING.md.

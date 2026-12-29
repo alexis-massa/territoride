@@ -5,13 +5,14 @@ PROGRESS.md is the handoff between sessions; DECISIONS.md records choices.
 ## Branches
 - `main` is the only long-lived branch and the GitHub default. What is on `main` is what runs on the Pi:
   `just deploy` runs from an up-to-date `main` only. Releases are tags `vX.Y.Z` on `main`.
-- **Releases (do this properly).** Every change that reaches the Pi is released first; nothing is deployed from an untagged commit, except content-only commits (question bank, content) and docs/CI-only changes, which need no release.
-  1. Add the changes under `## Unreleased` in CHANGELOG.md as you work (user-visible features also get their `data/whatsnew.json` note, if the repo has one).
-  2. Pick the version: patch = fixes and internal changes, minor = features, major = breaking.
-  3. `just release patch|minor|major` (cargo-release, `release.toml`): branch `release/vX.Y.Z` from `origin/main` with `Cargo.toml`, `Cargo.lock` and the CHANGELOG heading bumped and committed. Push it, open the PR "Release vX.Y.Z", merge it.
-  4. `just tag`: tags the commit that set `origin/main`'s version and pushes the tag. `release.yml` publishes the GitHub Release from the CHANGELOG section.
-  5. Check `gh release list` shows vX.Y.Z as Latest and the `release` run is green, then `just deploy` (the image must be named exactly `vX.Y.Z`: `git describe --tags` prints no `-N-g...` suffix).
-  Never retag, move or delete a tag or release: fix forward with the next patch. Log the release and deploy in PROGRESS.md if the repo has one.
+- **Releases.** Nothing is deployed from an untagged commit, except content-only and docs/CI-only changes.
+  1. Changes go under `## Unreleased` in CHANGELOG.md as you work; a user-visible feature also adds a note to
+     `data/whatsnew.json` (next id), in the same PR.
+  2. `just release patch|minor|major` (fixes and internal | features | breaking), push `release/vX.Y.Z`, open the
+     PR "Release vX.Y.Z", merge it, then `just tag`. `release.yml` publishes the GitHub Release.
+  3. `gh release list` shows vX.Y.Z as Latest and the `release` run is green, then `just deploy` from `main` with
+     `git describe --tags` printing exactly `vX.Y.Z`. Log it in PROGRESS.md.
+  Never retag, move or delete a tag or release: fix forward with the next patch.
 - One branch per issue: `feature/N-short-slug` from an up-to-date `origin/main`, PR into `main` with
   `Closes #N` (the issue closes on merge). CI runs on PRs (not docs- or content-only ones), and on `main` only when a lockfile, the toolchain or `ci.yml` changes.
 - Never force-push `main`; never delete a branch with an open PR.

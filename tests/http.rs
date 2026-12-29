@@ -27,6 +27,7 @@ async fn eventually(pool: &PgPool, sql: &'static str, want: i64) {
 }
 
 #[tokio::test]
+#[allow(clippy::too_many_lines, reason = "one scenario from start to finish")]
 async fn strava_login_sync_webhook_and_account_deletion() {
     let env = Env::new().await;
     let ride = line(45.90, 6.10, 0.3, 14.0, 40);
@@ -241,6 +242,7 @@ async fn the_handshake_refuses_a_wrong_state_and_reports_a_denial() {
 }
 
 #[tokio::test]
+#[allow(clippy::too_many_lines, reason = "one scenario from start to finish")]
 async fn map_layers_filter_by_viewport_and_player() {
     let env = Env::new().await;
     let (mut ann, ann_id) = env.login("ann").await;

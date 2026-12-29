@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pi-kit v0.5.0
+# pi-kit v0.7.0
 # Ship an image to the Pi and switch to it; if the health check fails, switch back. Usually run as
 # `just deploy` / `just rollback`.
 #
@@ -10,7 +10,8 @@
 # and is the compose project INSTANCE; its database is backed up as INSTANCE. INSTANCE is the app's name
 # unless set: a second instance (a preview beside the live app) has its own folder, .env (database, domain)
 # and project, and shares the app's images.
-# Images are tagged APP:VERSION, APP:current (running) and APP:previous (rollback target).
+# Images are tagged APP:VERSION, APP:current (running) and APP:previous (rollback target). A healthy deploy
+# removes the app's other images from the Pi, except those a container uses.
 # Environment: INSTANCE, PI_HOST (default amassa@raspberrypi.local), HEALTH_TIMEOUT seconds (default 90).
 set -euo pipefail
 
@@ -35,6 +36,22 @@ for _ in $(seq "$TIMEOUT"); do
 done
 compose logs --tail 30 app >&2
 exit 1
+EOF
+}
+
+# Remove the app's images on the Pi, except current, previous and those a container uses.
+remove_old_images() {
+  remote "APP=$1 VERSION=$2 bash -s" <<'EOF'
+set -euo pipefail
+# The same version deployed twice: previous is that version too, not the one before it, so remove nothing.
+previous_tags=$(docker image inspect -f '{{join .RepoTags "\n"}}' "$APP:previous")
+grep -qvxF -e "$APP:current" -e "$APP:previous" -e "$APP:$VERSION" <<<"$previous_tags" || exit 0
+tagged=$(docker image inspect -f '{{.Id}}' "$APP:current" "$APP:previous")
+used=$(docker ps -aq | xargs docker inspect -f '{{.Image}}')
+images=$(docker image ls --no-trunc --format '{{.ID}} {{.Repository}}:{{.Tag}}' "$APP")
+while read -r id image; do
+  grep -qxF "$id" <<<"$tagged"$'\n'"$used" || docker image rm "$image" >/dev/null
+done <<<"$images"
 EOF
 }
 
@@ -66,6 +83,9 @@ deploy() {
   if switch_to "$app" "$instance" "$version"; then
     remote "echo $version > ~/$instance/.deployed"
     echo "==> $instance $version is healthy ($((SECONDS - started)) s)"
+    if [ "$had_current" = 1 ]; then
+      remove_old_images "$app" "$version" || echo "warning: could not remove the old images of $app" >&2
+    fi
     return
   fi
   echo "==> $instance $version is not healthy" >&2

@@ -3,12 +3,15 @@
   import Link from '../components/Link.svelte';
   import Page from '../components/Page.svelte';
   import ScoreBar from '../components/ScoreBar.svelte';
-  import { api } from '../lib/api';
+  import { api, showError } from '../lib/api';
   import { plural, podium } from '../lib/format';
   import type { LeaderboardRow } from '../lib/types';
 
   let rows = $state<LeaderboardRow[] | null>(null);
-  api.get<LeaderboardRow[]>('/leaderboard').then((r) => (rows = r));
+  api
+    .get<LeaderboardRow[]>('/leaderboard')
+    .then((r) => (rows = r))
+    .catch(showError);
 </script>
 
 <Page title="Leaderboard">

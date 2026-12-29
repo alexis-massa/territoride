@@ -1,9 +1,12 @@
 <script lang="ts">
   import Page from '../components/Page.svelte';
-  import { api } from '../lib/api';
+  import { api, showError } from '../lib/api';
 
   let html = $state('');
-  api.get<{ html: string }>('/changelog').then((c) => (html = c.html));
+  api
+    .get<{ html: string }>('/changelog')
+    .then((c) => (html = c.html))
+    .catch(showError);
 </script>
 
 <Page title="Changelog">

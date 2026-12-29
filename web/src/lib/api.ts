@@ -1,8 +1,12 @@
-import { createApi } from 'pi-ui';
+import { createApi, toasts } from 'pi-ui';
 
 import type { Outcome } from './types';
 
 export const api = createApi();
+
+/** Tell the user that a request failed. */
+export const showError = (err: unknown) =>
+  toasts.show(err instanceof Error ? err.message : 'Something went wrong', 'error', 5000);
 
 let csrf: string | null = null;
 

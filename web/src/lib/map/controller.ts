@@ -188,7 +188,7 @@ export class MapController {
   }
 
   #set(source: string, data: FeatureCollection) {
-    (this.map.getSource(source) as GeoJSONSource | undefined)?.setData(data);
+    void (this.map.getSource(source) as GeoJSONSource | undefined)?.setData(data);
   }
 
   /** The type filter is applied to the data itself, not a layer filter, so cluster counts only count shown types. */

@@ -1,4 +1,4 @@
-# pi-kit v0.5.0
+# pi-kit v0.7.0
 # cargo-release settings for `just release LEVEL`: it bumps Cargo.toml and Cargo.lock, dates the
 # changelog and commits "Release vX.Y.Z" on a release branch. No tag, push or publish here: the branch
 # goes through a PR, and `just tag` tags main after the merge.

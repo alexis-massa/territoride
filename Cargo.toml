@@ -6,7 +6,7 @@ rust-version = "1.100"
 publish = false
 
 [dependencies]
-pi-common = { git = "ssh://git@github.com/alexis-massa/pi-kit.git", tag = "v0.5.0" }
+pi-common = { git = "ssh://git@github.com/alexis-massa/pi-kit.git", tag = "v0.7.0" }
 axum = { version = "0.8", features = ["macros", "multipart"] }
 axum-extra = { version = "0.12", features = ["cookie"] }
 clap = { version = "4", features = ["derive"] }
@@ -38,6 +38,8 @@ unsafe_code = "forbid"
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }
+allow_attributes_without_reason = "warn"
+too_many_lines = "warn"
 
 [profile.dev.package."*"]
 opt-level = 2

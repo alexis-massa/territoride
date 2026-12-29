@@ -2,7 +2,7 @@
 <script lang="ts">
   import { toasts } from 'pi-ui';
 
-  import { api, uploadGpx } from '../lib/api';
+  import { api, showError, uploadGpx } from '../lib/api';
   import { session } from '../lib/session.svelte';
   import type { Outcome } from '../lib/types';
   import Link from './Link.svelte';
@@ -21,7 +21,7 @@
     try {
       report(await action());
     } catch (err) {
-      toasts.show(err instanceof Error ? err.message : 'Something went wrong', 'error', 5000);
+      showError(err);
     } finally {
       busy = false;
     }

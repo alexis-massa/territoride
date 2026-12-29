@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "check": "svelte-check",
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint . && prettier --check . && knip",
     "format": "prettier --write . && eslint --fix .",
     "test": "vitest run"
   },
@@ -15,7 +15,8 @@
     "@types/geojson": "^7946.0.16",
     "eslint": "^10.14.0",
     "jsdom": "^31.0.1",
-    "pi-ui": "git+https://github.com/alexis-massa/pi-kit.git#v0.5.0&path:/ui",
+    "knip": "^6.59.0",
+    "pi-ui": "git+https://github.com/alexis-massa/pi-kit.git#v0.7.0&path:/ui",
     "prettier": "^3.10.1",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8",

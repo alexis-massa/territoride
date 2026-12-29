@@ -4,7 +4,7 @@
   import CaptureList from '../components/CaptureList.svelte';
   import Page from '../components/Page.svelte';
   import ScoreBar from '../components/ScoreBar.svelte';
-  import { api } from '../lib/api';
+  import { api, showError } from '../lib/api';
   import { monthYear } from '../lib/format';
   import { router } from '../lib/router.svelte';
   import { session } from '../lib/session.svelte';
@@ -12,7 +12,10 @@
 
   let profile = $state<Profile | null>(null);
   let confirming = $state(false);
-  api.get<Profile>('/profile').then((p) => (profile = p));
+  api
+    .get<Profile>('/profile')
+    .then((p) => (profile = p))
+    .catch(showError);
 
   async function deleteAccount() {
     const username = profile?.username ?? '';

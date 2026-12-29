@@ -1,6 +1,6 @@
 //! Shared helpers for the integration tests: a fresh migrated database per test.
 //! Run with `just test` (it starts the local Postgres and sets `TEST_DATABASE_URL`).
-#![allow(dead_code)] // each test binary uses a different subset
+#![allow(dead_code, reason = "each test binary uses a different subset")]
 
 use std::collections::HashMap;
 use std::net::SocketAddr;

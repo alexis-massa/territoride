@@ -1,4 +1,4 @@
-# pi-kit v0.5.0
+# pi-kit v0.7.1
 # Lint, test and build every pull request with the same recipes as on the laptop: `just lint`, `just test`
 # (PostGIS in Docker), the web build and a release build. Nothing is published: the arm64 image is still
 # built on the laptop by `just deploy`. To save Actions minutes, a pull request that only changes docs or
@@ -47,7 +47,7 @@ jobs:
           git config --global url.ssh://git@github.com/alexis-massa/pi-kit.git.insteadOf https://github.com/alexis-massa/pi-kit.git
       - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
         with:
-          install_args: node pnpm just shellcheck shfmt
+          install_args: node pnpm just shellcheck shfmt github:bnjbvr/cargo-machete
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: pnpm store path
         id: pnpm

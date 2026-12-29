@@ -1,4 +1,4 @@
-# pi-kit v0.5.0
+# pi-kit v0.7.1
 # Git hooks (`lefthook install`, done by `just setup`): format check and lint on commit.
 # Tools come from mise (mise.toml), so the hooks also work where mise is not activated (IDEs, GUIs).
 pre-commit:
@@ -14,3 +14,5 @@ pre-commit:
     - name: shell
       glob: "*.sh"
       run: mise x -- shellcheck {staged_files} && mise x -- shfmt -d -i 2 {staged_files}
+    - name: secrets
+      run: mise x -- gitleaks git --staged --redact --no-banner --log-level error

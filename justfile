@@ -1,4 +1,4 @@
-# pi-kit v0.5.0
+# pi-kit v0.7.1
 # The same recipes in every app (update them by following pi-kit's UPGRADING.md). App-specific recipes go
 # at the end, below the marker. `just` alone lists them.
 
@@ -63,13 +63,19 @@ fmt:
     cd web && pnpm run format
     shfmt -w -i 2 deploy.sh
 
-# Check formatting and lint everything (the pre-commit hook runs the same checks)
+# Check formatting and lint everything; prints only what fails (the pre-commit hook runs the main checks)
 lint:
-    cargo fmt --check
-    cargo clippy --all-targets --locked -- -D warnings
-    cd web && pnpm run lint && pnpm run check
-    shellcheck deploy.sh
-    shfmt -d -i 2 deploy.sh
+    #!/usr/bin/env bash
+    set -euo pipefail
+    check() { out=$("$@" 2>&1) || { printf '%s\n' "$out" "failed: $*" >&2; exit 1; }; }
+    check cargo fmt --check
+    check cargo clippy --all-targets --locked -- -D warnings
+    check cargo machete
+    check pnpm -C web run lint
+    check pnpm -C web run check
+    check shellcheck deploy.sh
+    check shfmt -d -i 2 deploy.sh
+    echo "lint ok"
 
 # Run all tests (Rust against a fresh test database, then the web tests)
 test: db-up

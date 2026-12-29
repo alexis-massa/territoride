@@ -137,6 +137,7 @@ fn normalised(v: Value) -> Value {
 }
 
 #[tokio::test]
+#[allow(clippy::too_many_lines, reason = "one scenario from start to finish")]
 async fn the_scripted_game_matches_python() {
     let fixture: Value = serde_json::from_str(FIXTURE).unwrap();
     let now: DateTime<Utc> = fixture["now"].as_str().unwrap().parse().unwrap();

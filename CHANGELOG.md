@@ -5,6 +5,8 @@ follows [Keep a Changelog](https://keepachangelog.com/). Versions are cut
 and tagged on `main` by hand.
 
 ## Unreleased
+
+## v0.10.2 - 2026-12-30
 - fix: Changelog, Leaderboard and Profile show an error when their data fails to load, instead of nothing
 - chore: stricter checks from pi-kit v0.7.1: unhandled promises, unused code and dependencies (Knip, cargo-machete), long functions, a secret scan before each commit; `just lint` prints one line when it passes (#72)
 - chore: a healthy deploy removes the app's old images from the Pi; only the current and previous versions stay (pi-kit v0.6.1) (#72)
